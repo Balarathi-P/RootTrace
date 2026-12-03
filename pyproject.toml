@@ -1,0 +1,33 @@
+[project]
+name = "roottrace"
+version = "0.3.0"
+description = "Bounded agentic investigation planner for distributed incidents"
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph>=1.0,<2",
+    "pydantic>=2.7,<3",
+    "fastapi>=0.115,<1",
+    "sqlalchemy>=2.0,<3",
+    "alembic>=1.13,<2",
+    "uvicorn>=0.30,<1",
+]
+
+[tool.setuptools.packages.find]
+include = ["roottrace*"]
+
+[tool.setuptools.package-data]
+roottrace = ["fixtures/*.json", "migrations/*.py", "migrations/versions/*.py"]
+
+[project.optional-dependencies]
+# Real telemetry adapters require httpx for HTTP transport.
+# Install with: pip install -e ".[real]"
+real = ["httpx>=0.27,<1"]
+# Test dependencies (includes real for provider unit tests with mocked HTTP).
+test = ["pytest>=8", "httpx>=0.27,<1"]
+
+[project.scripts]
+roottrace = "roottrace.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

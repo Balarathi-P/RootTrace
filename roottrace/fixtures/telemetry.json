@@ -1,0 +1,225 @@
+{
+  "incidents": {
+    "checkout-latency": {
+      "title": "Checkout requests are slow",
+      "affected_service": "checkout",
+      "allowed_services": ["checkout"],
+      "window_start": "2026-11-18T10:00:00Z",
+      "window_end": "2026-11-18T10:30:00Z",
+      "scenario": "latency"
+    },
+    "checkout-errors": {
+      "title": "Checkout requests are failing",
+      "affected_service": "checkout",
+      "allowed_services": ["checkout"],
+      "window_start": "2026-11-18T10:00:00Z",
+      "window_end": "2026-11-18T10:30:00Z",
+      "scenario": "errors"
+    },
+    "checkout-multi-cause": {
+      "title": "Checkout is slow and failing at the same time",
+      "affected_service": "checkout",
+      "allowed_services": ["checkout"],
+      "window_start": "2026-11-18T10:00:00Z",
+      "window_end": "2026-11-18T10:30:00Z",
+      "scenario": "multi-cause"
+    },
+    "checkout-metrics-unavailable": {
+      "title": "Checkout is slow while the metrics backend is down",
+      "affected_service": "checkout",
+      "allowed_services": ["checkout"],
+      "window_start": "2026-11-18T10:00:00Z",
+      "window_end": "2026-11-18T10:30:00Z",
+      "scenario": "unavailable"
+    }
+  },
+  "scenarios": {
+    "latency": {
+      "traces": {
+        "checkout": [
+          {
+            "trace_id": "tr-1001",
+            "service": "checkout",
+            "operation": "POST /cart/checkout",
+            "start_time": "2026-11-18T10:04:00Z",
+            "duration_ms": 2380,
+            "status": "ok"
+          },
+          {
+            "trace_id": "tr-1002",
+            "service": "checkout",
+            "operation": "POST /cart/checkout",
+            "start_time": "2026-11-18T10:09:30Z",
+            "duration_ms": 2140,
+            "status": "ok"
+          },
+          {
+            "trace_id": "tr-1003",
+            "service": "checkout",
+            "operation": "GET /cart",
+            "start_time": "2026-11-18T10:12:00Z",
+            "duration_ms": 780,
+            "status": "ok"
+          }
+        ]
+      },
+      "metrics": {
+        "checkout": {
+          "latency_p95_ms": 2310.0,
+          "error_rate": 0.01
+        }
+      },
+      "logs": {
+        "checkout": [
+          {
+            "timestamp": "2026-11-18T10:04:12Z",
+            "severity": "warn",
+            "message": "retrying downstream payment authorization after timeout"
+          }
+        ]
+      },
+      "dependencies": {
+        "checkout": ["payment", "cart", "currency", "shipping"]
+      }
+    },
+    "errors": {
+      "traces": {
+        "checkout": [
+          {
+            "trace_id": "tr-2001",
+            "service": "checkout",
+            "operation": "POST /cart/checkout",
+            "start_time": "2026-11-18T10:05:00Z",
+            "duration_ms": 318,
+            "status": "error"
+          },
+          {
+            "trace_id": "tr-2002",
+            "service": "checkout",
+            "operation": "POST /cart/checkout",
+            "start_time": "2026-11-18T10:11:00Z",
+            "duration_ms": 402,
+            "status": "error"
+          }
+        ]
+      },
+      "metrics": {
+        "checkout": {
+          "latency_p95_ms": 520.0,
+          "error_rate": 0.37
+        }
+      },
+      "logs": {
+        "checkout": [
+          {
+            "timestamp": "2026-11-18T10:05:02Z",
+            "severity": "error",
+            "message": "connection pool exhausted while talking to postgres"
+          },
+          {
+            "timestamp": "2026-11-18T10:11:04Z",
+            "severity": "error",
+            "message": "payment charge failed with status 502"
+          }
+        ]
+      },
+      "dependencies": {
+        "checkout": ["payment", "cart", "postgres"]
+      }
+    },
+    "multi-cause": {
+      "traces": {
+        "checkout": [
+          {
+            "trace_id": "tr-4001",
+            "service": "checkout",
+            "operation": "POST /cart/checkout",
+            "start_time": "2026-11-18T10:03:00Z",
+            "duration_ms": 2380,
+            "status": "ok"
+          },
+          {
+            "trace_id": "tr-4002",
+            "service": "checkout",
+            "operation": "POST /cart/checkout",
+            "start_time": "2026-11-18T10:08:00Z",
+            "duration_ms": 2140,
+            "status": "ok"
+          },
+          {
+            "trace_id": "tr-4101",
+            "service": "checkout",
+            "operation": "POST /cart/checkout",
+            "start_time": "2026-11-18T10:14:00Z",
+            "duration_ms": 318,
+            "status": "error"
+          },
+          {
+            "trace_id": "tr-4102",
+            "service": "checkout",
+            "operation": "POST /cart/checkout",
+            "start_time": "2026-11-18T10:21:00Z",
+            "duration_ms": 402,
+            "status": "error"
+          }
+        ]
+      },
+      "metrics": {
+        "checkout": {
+          "latency_p95_ms": 2310.0,
+          "error_rate": 0.37
+        }
+      },
+      "logs": {
+        "checkout": [
+          {
+            "timestamp": "2026-11-18T10:14:02Z",
+            "severity": "error",
+            "message": "connection pool exhausted while talking to postgres"
+          },
+          {
+            "timestamp": "2026-11-18T10:21:04Z",
+            "severity": "error",
+            "message": "payment charge failed with status 502"
+          }
+        ]
+      },
+      "dependencies": {
+        "checkout": ["payment", "cart", "postgres"]
+      }
+    },
+    "unavailable": {
+      "unavailable_tools": ["query_metrics"],
+      "traces": {
+        "checkout": [
+          {
+            "trace_id": "tr-3001",
+            "service": "checkout",
+            "operation": "POST /cart/checkout",
+            "start_time": "2026-11-18T10:06:00Z",
+            "duration_ms": 720,
+            "status": "ok"
+          },
+          {
+            "trace_id": "tr-3002",
+            "service": "checkout",
+            "operation": "POST /cart/checkout",
+            "start_time": "2026-11-18T10:13:00Z",
+            "duration_ms": 690,
+            "status": "ok"
+          }
+        ]
+      },
+      "metrics": {
+        "checkout": {
+          "latency_p95_ms": 2410.0,
+          "error_rate": 0.05
+        }
+      },
+      "logs": {},
+      "dependencies": {
+        "checkout": ["payment", "cart", "currency"]
+      }
+    }
+  }
+}
